@@ -8,8 +8,8 @@ import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 
 /**
- * mvp.java
- * This file has functions for our command-line program for the MVP.
+ * CheckingsAccount.java
+ * This file has functions for our command-line program for the Checkings Account statements.
  */
 
 public class CheckingsAccount {
@@ -157,6 +157,77 @@ public class CheckingsAccount {
             pw.close();
             br.close();
             Files.move(Paths.get("temporary_formatted_checkings_statement.csv"), Paths.get("formatted_checkings_statement.csv"), StandardCopyOption.REPLACE_EXISTING);
+            IO.println("Done formatting amount and balance...");
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    /**
+     * Now that the dates and money are formatted, we need to categorise the purchases. I decided to have a categorised_checkings_statement.csv so that 
+     * can be referenced to analyse the purchases. 
+     */
+    public void categorisePurchases() {
+        IO.println("Categorising purchases...");
+        try {
+            ArrayList<String> categories = new ArrayList<>();
+            try {  //this way we can see if there were already previous runs and existing categories
+                BufferedReader old_br = new BufferedReader(new FileReader("categorised_checkings_statement.csv"));
+                String header = old_br.readLine();
+                String old_row = old_br.readLine();
+                while (old_row != null) {
+                    String old_category = old_row.substring(old_row.lastIndexOf(",") + 1);
+                    if (!categories.contains(old_category)) {
+                        categories.add(old_category);
+                    }
+                    old_row = old_br.readLine();
+                }
+                old_br.close();
+            } catch (FileNotFoundException e) {
+                //no previous runs -->>>> no categories
+            }
+
+            BufferedReader br = new BufferedReader(new FileReader("formatted_checkings_statement.csv"));
+            PrintWriter pw = new PrintWriter("temporary_categorised_checkings_statement.csv");
+            String header = br.readLine();
+            pw.println(header + ",Categories");
+            String row = br.readLine();
+
+            while (row != null) {
+                IO.println("");
+                IO.println("Purchase: " + row);
+                if (categories.size() > 0) {
+                    IO.println("Existing categories: " + String.join(", ", categories));
+                } else {
+                    IO.println("No categories yet.");
+                }
+
+                //keep asking until we have a valid category 
+                String category = "";
+                boolean chosen = false;
+                while (!chosen) {
+                    category = IO.readln("Type a category: ").trim().toLowerCase();
+                    if (category.equals("") || category.contains(",")) {
+                        //a comma would break the csv, so don't allow it
+                        IO.println("The category can't be empty or contain a comma. Try again.");
+                    } else if (categories.contains(category)) {
+                        chosen = true;
+                    } else {
+                        String answer = IO.readln("\"" + category + "\" doesn't exist yet. Do you want to add it? (y/n): ").trim().toLowerCase();
+                        if (answer.equals("y")) {
+                            categories.add(category);
+                            chosen = true;
+                        }
+                    }
+                }
+
+                pw.println(row + "," + category);
+                row = br.readLine();
+            }
+            br.close();
+            pw.close();
+            Files.move(Paths.get("temporary_categorised_checkings_statement.csv"), Paths.get("categorised_checkings_statement.csv"), StandardCopyOption.REPLACE_EXISTING);
+            IO.println("Finished categorising purchases...");
         } catch (Exception e) {
             e.printStackTrace();
         }
