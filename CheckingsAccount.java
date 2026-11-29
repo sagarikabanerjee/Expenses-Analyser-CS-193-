@@ -121,7 +121,7 @@ public class CheckingsAccount {
         IO.println("Formatting account balance and amount...");
         try {
             BufferedReader br = new BufferedReader(new FileReader("formatted_checkings_statement.csv"));
-            PrintWriter pw = new PrintWriter("temp_formatted_checkings_statement.csv");
+            PrintWriter pw = new PrintWriter("temporary_formatted_checkings_statement.csv");
             String header = br.readLine();
             pw.println(header);
             String row = br.readLine();
@@ -156,7 +156,7 @@ public class CheckingsAccount {
             }
             pw.close();
             br.close();
-            Files.move(Paths.get("temp_formatted_checkings_statement.csv"), Paths.get("formatted_checkings_statement.csv"), StandardCopyOption.REPLACE_EXISTING);
+            Files.move(Paths.get("temporary_formatted_checkings_statement.csv"), Paths.get("formatted_checkings_statement.csv"), StandardCopyOption.REPLACE_EXISTING);
         } catch (Exception e) {
             e.printStackTrace();
         }
