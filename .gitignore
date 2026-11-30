@@ -27,3 +27,11 @@ replay_pid*
 formatted_checkings_statement.csv
 categorised_checkings_statement.csv
 temporary_*.csv
+copy.txt
+formatted_credit_statement.csv
+categorised_credit_statement.csv
+debit_monthly_report.txt
+credit_monthly_report.txt
+total_monthly_report.txt
+credit_statement.csv
+checkings_statement.csv
