@@ -236,7 +236,7 @@ public class CheckingsAccount {
      * Now that transactions have been categorised, we have a file ready to analyse!
      * Positive amounts are money received and negative amounts are money spent. (since this is the checkings account; for credit, positive would be what i spent i.e. vice versa)
      *
-     * This function writes the following to monthly_report.txt:
+     * This function writes the following to debit_monthly_report.txt:
      * the total money received that month
      * the total money spent that month
      * what percent of the total received comes from each source (category)
@@ -300,8 +300,8 @@ public class CheckingsAccount {
                 row = br.readLine();
             }
 
-            try (PrintWriter pw = new PrintWriter("monthly_report.txt")) {
-                pw.println("===== Monthly Report =====");
+            try (PrintWriter pw = new PrintWriter("debit_monthly_report.txt")) {
+                pw.println("...........Debit Monthly Report.........");
                 pw.println("Total money received: $" + String.format("%.2f", total_received));
                 pw.println("Total money spent: $" + String.format("%.2f", total_spent));
                 pw.println("");
@@ -324,9 +324,9 @@ public class CheckingsAccount {
                         pw.println("  " + spent_categories.get(i) + ": " + String.format("%.2f", percent) + "% ($" + String.format("%.2f", spent_totals.get(i)) + ")");
                     }
                 }
-                pw.println("==========================");
+                pw.println("...................................");
             }
-            IO.println("Monthly report saved to monthly_report.txt");
+            IO.println("Debit monthly report saved to debit_monthly_report.txt");
         } catch (FileNotFoundException e) {
             IO.println("categorised_checkings_statement.csv wasn't found. Categorise the transactions first.");
         } catch (Exception e) {

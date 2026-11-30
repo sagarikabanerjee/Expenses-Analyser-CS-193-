@@ -291,7 +291,7 @@ public class CreditAccount {
             }
 
             try (PrintWriter pw = new PrintWriter("credit_monthly_report.txt")) {
-                pw.println("...........Crebit Monthly Report.........");
+                pw.println("...........Credit Monthly Report.........");
                 pw.println("Total money spent: $" + String.format("%.2f", total_spent));
                 pw.println("");
                 if (total_spent == 0) {
