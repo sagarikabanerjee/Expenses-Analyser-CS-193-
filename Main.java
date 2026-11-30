@@ -9,6 +9,7 @@ public class Main {
                 IO.println("Number of bad dates: " + badDates);
                 account.formatMoney();
                 account.categoriseTransactions();
+                account.generateMonthlyReport();
                 break;
             } else {
                 IO.println("Please ensure you've uploaded the files and named them appropriately as stated above. Then try running the program again.");
