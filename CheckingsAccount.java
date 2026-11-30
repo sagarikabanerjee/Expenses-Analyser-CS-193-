@@ -23,8 +23,7 @@ public class CheckingsAccount {
      */
     public boolean checkingsStatementExists() {
         IO.println("Upload checkings account statement and name it: checkings_statement.csv");
-        try {
-            BufferedReader br = new BufferedReader(new FileReader("checkings_statement.csv"));
+        try (BufferedReader br = new BufferedReader(new FileReader("checkings_statement.csv"))) {
             return true;
         } catch (FileNotFoundException e) {
             IO.println("The file wasn't found. Ensure it's uploaded and given the right name: \"checkings_statement.csv\"");
@@ -167,7 +166,7 @@ public class CheckingsAccount {
      * Now that the dates and money are formatted, we need to categorise the purchases. I decided to have a categorised_checkings_statement.csv so that 
      * can be referenced to analyse the purchases. 
      */
-    public void categorisePurchases() {
+    public void categoriseTransactions() {
         IO.println("Categorising purchases...");
         try {
             ArrayList<String> categories = new ArrayList<>();
@@ -228,6 +227,108 @@ public class CheckingsAccount {
             pw.close();
             Files.move(Paths.get("temporary_categorised_checkings_statement.csv"), Paths.get("categorised_checkings_statement.csv"), StandardCopyOption.REPLACE_EXISTING);
             IO.println("Finished categorising purchases...");
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    /**
+     * Now that transactions have been categorised, we have a file ready to analyse!
+     * Positive amounts are money received and negative amounts are money spent. (since this is the checkings account; for credit, positive would be what i spent i.e. vice versa)
+     *
+     * This function writes the following to monthly_report.txt:
+     * the total money received that month
+     * the total money spent that month
+     * what percent of the total received comes from each source (category)
+     * what percent of the total spent falls in each category
+     */
+    public void generateMonthlyReport() {
+        IO.println("Generating monthly report...");
+        try (BufferedReader br = new BufferedReader(new FileReader("categorised_checkings_statement.csv"))) {
+            String header = br.readLine();
+            String row = br.readLine();
+            double total_received = 0;
+            double total_spent = 0;
+            ArrayList<String> spent_categories = new ArrayList<>(); //spent_categories.get(i) has spent_totals.get(i) spent in it
+            ArrayList<Double> spent_totals = new ArrayList<>();
+            ArrayList<String> earned_sources = new ArrayList<>(); //earned_sources.get(i) has earned_totals.get(i) received from it
+            ArrayList<Double> earned_totals = new ArrayList<>();
+            ArrayList<String> entries;
+
+            while (row != null) {
+
+                //same flip switch as formatMoney so commas inside a quoted description don't split it
+                String current = "";
+                boolean inside = false;
+                entries = new ArrayList<>();
+                for (char c : row.toCharArray()) {
+                    if (c == '"') {
+                        inside = !inside;
+                    }
+                    if (!inside && c == ',') {
+                        entries.add(current);
+                        current = "";
+                    } else {
+                        current += String.valueOf(c);
+                    }
+                }
+                entries.add(current);
+
+                double amount = Double.parseDouble(entries.get(3));
+                String category = entries.get(entries.size() - 1);
+
+                if (amount >= 0) {
+                    total_received += amount;
+                    int index = earned_sources.indexOf(category); //the category of money received is its source
+                    if (index == -1) {
+                        earned_sources.add(category);
+                        earned_totals.add(amount);
+                    } else {
+                        earned_totals.set(index, earned_totals.get(index) + amount);
+                    }
+                } else {
+                    double spent = -amount; //store spending as a positive number
+                    total_spent += spent;
+                    int index = spent_categories.indexOf(category);
+                    if (index == -1) {
+                        spent_categories.add(category);
+                        spent_totals.add(spent);
+                    } else {
+                        spent_totals.set(index, spent_totals.get(index) + spent);
+                    }
+                }
+                row = br.readLine();
+            }
+
+            try (PrintWriter pw = new PrintWriter("monthly_report.txt")) {
+                pw.println("===== Monthly Report =====");
+                pw.println("Total money received: $" + String.format("%.2f", total_received));
+                pw.println("Total money spent: $" + String.format("%.2f", total_spent));
+                pw.println("");
+                if (total_received == 0) {
+                    pw.println("No money was received this month.");
+                } else {
+                    pw.println("Percent of total earned per source:");
+                    for (int i = 0; i < earned_sources.size(); i++) {
+                        double percent = earned_totals.get(i) / total_received * 100;
+                        pw.println("  " + earned_sources.get(i) + ": " + String.format("%.2f", percent) + "% ($" + String.format("%.2f", earned_totals.get(i)) + ")");
+                    }
+                }
+                pw.println("");
+                if (total_spent == 0) {
+                    pw.println("No money was spent this month.");
+                } else {
+                    pw.println("Percent of total spent per category:");
+                    for (int i = 0; i < spent_categories.size(); i++) {
+                        double percent = spent_totals.get(i) / total_spent * 100;
+                        pw.println("  " + spent_categories.get(i) + ": " + String.format("%.2f", percent) + "% ($" + String.format("%.2f", spent_totals.get(i)) + ")");
+                    }
+                }
+                pw.println("==========================");
+            }
+            IO.println("Monthly report saved to monthly_report.txt");
+        } catch (FileNotFoundException e) {
+            IO.println("categorised_checkings_statement.csv wasn't found. Categorise the transactions first.");
         } catch (Exception e) {
             e.printStackTrace();
         }
